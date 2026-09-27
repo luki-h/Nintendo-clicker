@@ -10,7 +10,7 @@
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
     background: linear-gradient(180deg, #37474f 0%, #607d8b 50%, #cfd8dc 100%);
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     overflow: hidden;
     user-select: none;
@@ -158,13 +158,24 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
+    padding: 16px 12px;
     cursor: pointer;
     touch-action: manipulation;
     transition: transform 0.08s, background 0.15s;
     filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35));
     border: 6px solid rgba(255,255,255,0.85);
+    position: relative;
   }
+
+  /* home consoles: wide, blocky, boxy corners */
+  #big-console.shape-home { border-radius: 20px; }
+
+  /* handhelds: narrower, taller, rounder like a device in your hands */
+  #big-console.shape-handheld { border-radius: 44px; }
+
+  /* hybrids (Switch family): rounded rectangle, screen-forward */
+  #big-console.shape-hybrid { border-radius: 28px; }
 
   #big-console:active { transform: scale(0.88); }
   #big-console:hover { transform: scale(1.05); }
@@ -175,11 +186,115 @@
     100% { transform: scale(1); }
   }
 
-  .console-emoji {
-    font-size: clamp(60px, 18vw, 96px);
-    line-height: 1;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+  /* power light in the corner */
+  .power-light {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5252;
+    box-shadow: 0 0 8px 2px rgba(255,82,82,0.9);
+    animation: powerpulse 1.6s ease-in-out infinite;
   }
+  @keyframes powerpulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  /* the "screen" bezel that frames the console's emoji */
+  .console-screen {
+    width: clamp(90px, 34vw, 150px);
+    height: clamp(90px, 34vw, 150px);
+    border-radius: 16px;
+    background: radial-gradient(circle at 35% 30%, #1c1c1c, #050505 75%);
+    border: 4px solid rgba(0,0,0,0.55);
+    box-shadow: inset 0 0 14px rgba(0,0,0,0.8), 0 0 18px rgba(120,255,220,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .shape-handheld .console-screen { border-radius: 10px; width: clamp(70px, 26vw, 110px); height: clamp(90px, 32vw, 140px); }
+  .console-screen::after {
+    /* subtle scanline sheen */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12), transparent 40%);
+    pointer-events: none;
+  }
+
+  /* Switch 2: dark unit with a bokeh boot-screen + blue Joy-Con rail, like the reveal trailer */
+  .console-screen.switch2-screen {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(38,166,154,0.55), transparent 40%),
+      radial-gradient(circle at 75% 20%, rgba(126,87,194,0.55), transparent 45%),
+      radial-gradient(circle at 55% 65%, rgba(216,27,96,0.5), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(255,112,67,0.45), transparent 40%),
+      #0d0d10;
+  }
+
+  #big-console.is-switch2 {
+    background: linear-gradient(135deg, #2b2b2f, #131316) !important;
+    border-color: rgba(255,255,255,0.35);
+  }
+
+  .joycon-rail {
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 46%;
+    background: linear-gradient(180deg, #1c1c1e, #0a0a0b);
+    border-radius: 10px;
+    display: none;
+    box-shadow: inset -2px 0 3px rgba(0,0,0,0.6);
+  }
+  .joycon-rail::before {
+    content: '';
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #81d4fa, #0288d1 70%);
+    box-shadow: 0 0 6px 1px rgba(79,195,247,0.8);
+  }
+  #big-console.is-switch2 .joycon-rail { display: block; }
+
+  .console-logo-sub {
+    font-size: 0.6rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #fff;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+
+  .console-emoji {
+    font-size: clamp(46px, 14vw, 76px);
+    line-height: 1;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+  }
+
+  .console-photo {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+  }
+  .console-screen.has-photo .console-photo { display: block; }
+  .console-screen.has-photo .console-emoji { display: none; }
+  .console-screen.logo-fit { background: #eceff1; }
+  .console-screen.logo-fit .console-photo { object-fit: contain; padding: 10px; }
 
   .console-name {
     color: #fff;
@@ -189,6 +304,33 @@
     text-align: center;
     padding: 0 10px;
   }
+
+  .console-year {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 2px 10px;
+  }
+
+  .console-accessories {
+    display: flex;
+    gap: 6px;
+    font-size: 1rem;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+  }
+
+  /* dpad + buttons decoration, only shown on home/hybrid shapes */
+  .console-controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    opacity: 0.85;
+    font-size: 0.9rem;
+  }
+  .shape-handheld .console-controls { display: none; }
 
   #big-console.flicker { opacity: 0.55; }
 
@@ -258,6 +400,13 @@
   }
 
   .shop-item .icon { font-size: 2.2rem; }
+  .shop-item .icon.shop-photo {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    -webkit-user-drag: none;
+  }
 
   .shop-item .info { flex: 1; }
 
@@ -490,8 +639,17 @@
     </div>
     <div id="console-wrap">
       <div id="big-console">
-        <div class="console-emoji" id="console-emoji">🕹️</div>
+        <div class="power-light"></div>
+        <div class="joycon-rail"></div>
+        <div class="console-screen" id="console-screen">
+          <img class="console-photo" id="console-photo" src="" alt="">
+          <div class="console-emoji" id="console-emoji">🕹️</div>
+        </div>
         <div class="console-name" id="console-name">Entertainment System</div>
+        <div class="console-logo-sub" id="console-logo-sub"></div>
+        <div class="console-year" id="console-year">1985</div>
+        <div class="console-accessories" id="console-accessories"></div>
+        <div class="console-controls" id="console-controls">🔴🟢 ⬤⬤⬤⬤</div>
       </div>
     </div>
     <div id="golden-console">
@@ -531,22 +689,22 @@
 
   // ---- pool of consoles that show up when you click ----
   const CONSOLES = [
-    { name: 'Entertainment System', emoji: '🕹️', color: '#b71c1c' },
-    { name: 'Super Nintendo',       emoji: '🎮', color: '#5e35b1' },
-    { name: 'Nintendo 64',          emoji: '🎮', color: '#1565c0' },
-    { name: 'GameCube',             emoji: '🟣', color: '#6a1b9a' },
-    { name: 'Game Boy',             emoji: '🟩', color: '#558b2f' },
-    { name: 'Game Boy Color',       emoji: '🟪', color: '#8e24aa' },
-    { name: 'Game Boy Advance',     emoji: '🔷', color: '#1976d2' },
-    { name: 'Nintendo DS',          emoji: '📱', color: '#757575' },
-    { name: 'Wii',                  emoji: '⚪', color: '#607d8b' },
-    { name: 'Nintendo 3DS',         emoji: '📲', color: '#d81b60' },
-    { name: 'Wii U',                emoji: '⬛', color: '#37474f' },
-    { name: 'Switch',               emoji: '🔴', color: '#e53935' },
-    { name: 'Switch Lite',          emoji: '🟡', color: '#fbc02d' },
-    { name: 'Switch 2',             emoji: '⭐', color: '#00897b' },
-    { name: 'Virtual Boy',          emoji: '🔻', color: '#c62828' },
-    { name: 'Famicom',              emoji: '🀄', color: '#ad1457' },
+    { name: 'Entertainment System', emoji: '🕹️', color: '#b71c1c', shape: 'home',     year: 1985, accessories: '🎚️🧩📼' },
+    { name: 'Super Nintendo',       emoji: '🎮', color: '#5e35b1', shape: 'home',     year: 1990, accessories: '🟣🟢🔵🟡' },
+    { name: 'Nintendo 64',          emoji: '🕹️', color: '#1565c0', shape: 'home',     year: 1996, accessories: '🔫🕹️📀' },
+    { name: 'GameCube',             emoji: '🟣', color: '#6a1b9a', shape: 'home',     year: 2001, accessories: '💾🎮📀' },
+    { name: 'Game Boy',             emoji: '🟩', color: '#558b2f', shape: 'handheld', year: 1989, accessories: '🔋🧩🎧' },
+    { name: 'Game Boy Color',       emoji: '🟪', color: '#8e24aa', shape: 'handheld', year: 1998, accessories: '🔋🧩🌈' },
+    { name: 'Game Boy Advance',     emoji: '🔷', color: '#1976d2', shape: 'handheld', year: 2001, accessories: '🔋🧩🔗' },
+    { name: 'Nintendo DS',          emoji: '📱', color: '#757575', shape: 'handheld', year: 2004, accessories: '✏️🎤📶' },
+    { name: 'Wii',                  emoji: '⚪', color: '#607d8b', shape: 'home',     year: 2006, accessories: '🎗️🏋️📡', photo: 'img/wii-logo.png', photoFit: 'contain' },
+    { name: 'Nintendo 3DS',         emoji: '📲', color: '#d81b60', shape: 'handheld', year: 2011, accessories: '👀✏️📶' },
+    { name: 'Wii U',                emoji: '⬛', color: '#37474f', shape: 'home',     year: 2012, accessories: '📟🎮📡' },
+    { name: 'Switch',               emoji: '🔴', color: '#e53935', shape: 'hybrid',   year: 2017, accessories: '🕹️🕹️🐳', photo: 'img/switch.jpg' },
+    { name: 'Switch Lite',          emoji: '🟡', color: '#fbc02d', shape: 'handheld', year: 2019, accessories: '🔋🧩✈️' },
+    { name: 'Switch 2',             emoji: '🕹️2', color: '#2b2b2f', shape: 'hybrid',   year: 2025, accessories: '🕹️🖱️✨', special: 'switch2', photo: 'img/switch2.png' },
+    { name: 'Virtual Boy',          emoji: '🔻', color: '#c62828', shape: 'home',     year: 1995, accessories: '🥽🔴😵' },
+    { name: 'Famicom',              emoji: '🀄', color: '#ad1457', shape: 'home',     year: 1983, accessories: '🎚️📼🎌' },
   ];
   let currentConsole = 0;
 
@@ -557,6 +715,17 @@
     const c = CONSOLES[currentConsole];
     consoleEmojiEl.textContent = c.emoji;
     consoleNameEl.textContent = c.name;
+    consoleYearEl.textContent = c.year;
+    consoleAccessoriesEl.textContent = c.accessories;
+    consoleLogoSubEl.textContent = c.logo || '';
+    consolePhotoEl.src = c.photo || '';
+    consolePhotoEl.alt = c.photo ? c.name : '';
+    consoleScreenEl.classList.toggle('has-photo', !!c.photo);
+    consoleScreenEl.classList.toggle('logo-fit', c.photoFit === 'contain');
+    bigConsoleEl.classList.remove('shape-home', 'shape-handheld', 'shape-hybrid');
+    bigConsoleEl.classList.add('shape-' + c.shape);
+    bigConsoleEl.classList.toggle('is-switch2', c.special === 'switch2');
+    consoleScreenEl.classList.toggle('switch2-screen', c.special === 'switch2');
     bigConsoleEl.style.background = `linear-gradient(135deg, ${c.color}, ${shade(c.color)})`;
   }
 
@@ -587,9 +756,9 @@
   }
 
   const buildings = [
-    { id: 'thumb',    name: 'Extra Thumb',        icon: '👍', desc: '+1 per click!',                     baseCost: 15,         pps: 0,      clickBonus: 1, owned: 0 },
-    { id: 'cart',     name: 'Game Cartridge',     icon: '🟨', desc: 'Loads in 1 console/sec',            baseCost: 100,        pps: 1,      clickBonus: 0, owned: 0 },
-    { id: 'joycon',   name: 'Drifting Joy-Con',   icon: '🕹️', desc: 'Drifts up 5/sec',                   baseCost: 500,        pps: 5,      clickBonus: 0, owned: 0 },
+    { id: 'thumb',    name: 'Extra Thumb',        icon: '👍', img: 'img/thumb.jpg',     desc: '+1 per click!',          baseCost: 15,         pps: 0,      clickBonus: 1, owned: 0 },
+    { id: 'cart',     name: 'Game Cartridge',     icon: '🟨', img: 'img/cartridge.jpg', desc: 'Loads in 1 console/sec', baseCost: 100,        pps: 1,      clickBonus: 0, owned: 0 },
+    { id: 'joycon',   name: 'Drifting Joy-Con',   icon: '🕹️', img: 'img/joycons.jpg', desc: 'Drifts up 5/sec', baseCost: 500,     pps: 5,      clickBonus: 0, owned: 0 },
     { id: 'purplectl',name: 'Purple Controller',  icon: '🟣', desc: 'Weirdly shaped! 12/sec',            baseCost: 2000,       pps: 12,     clickBonus: 0, owned: 0 },
     { id: 'warehouse',name: 'Big N Warehouse',    icon: '🏭', desc: 'HUGE shipments! 50/sec',            baseCost: 10000,      pps: 50,     clickBonus: 0, owned: 0 },
     { id: 'direct',   name: 'Surprise Direct',    icon: '📺', desc: 'Announcements! 200/sec',            baseCost: 50000,      pps: 200,    clickBonus: 0, owned: 0 },
@@ -632,6 +801,11 @@
   const bigConsoleEl = document.getElementById('big-console');
   const consoleEmojiEl = document.getElementById('console-emoji');
   const consoleNameEl = document.getElementById('console-name');
+  const consoleYearEl = document.getElementById('console-year');
+  const consoleAccessoriesEl = document.getElementById('console-accessories');
+  const consoleScreenEl = document.getElementById('console-screen');
+  const consolePhotoEl = document.getElementById('console-photo');
+  const consoleLogoSubEl = document.getElementById('console-logo-sub');
   const goldenEl = document.getElementById('golden-console');
   const milestoneEl = document.getElementById('milestone');
   const rebirthBtn = document.getElementById('rebirth-btn');
@@ -659,7 +833,7 @@
       div.className = 'shop-item';
       div.id = 'shop-' + b.id;
       div.innerHTML = `
-        <div class="icon real-icon">${b.icon}</div>
+        ${b.img ? `<img class="icon real-icon shop-photo" src="${b.img}" alt="${b.name}">` : `<div class="icon real-icon">${b.icon}</div>`}
         <div class="icon myst-icon">❓</div>
         <div class="info">
           <div class="name real-name">${b.name}</div>
